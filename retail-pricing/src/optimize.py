@@ -150,6 +150,44 @@ def per_product_counterfactual(
     return pp, summary
 
 
+def price_rule(p_ref: float, cost: float, eps: float, max_price_change: float = 0.25) -> float:
+    """The pricing rule a team would actually ship: closed-form p* clipped to +/- max_price_change
+    around the reference price; hold price when demand looks inelastic (eps >= -1)."""
+    if eps >= -1:
+        return p_ref
+    return float(np.clip(optimal_price(cost, eps), p_ref * (1 - max_price_change), p_ref * (1 + max_price_change)))
+
+
+def regret_table(df: pd.DataFrame, eps_by_method: dict[str, float], cost_frac: float = 0.6,
+                 max_price_change: float = 0.25) -> pd.DataFrame:
+    """Margin change vs status quo when prices are SET with one elasticity and demand
+    actually FOLLOWS another.
+
+    Rows: the elasticity used to set prices. Columns: the elasticity that is true. Each
+    product is anchored at its (median price, median qty); unit cost = cost_frac x price.
+    The diagonal is what each method promises; off-diagonal cells are what it delivers if
+    another estimate is right. A method is safe if its row has no large negative cells.
+    """
+    ref = df.groupby("product_id").agg(p_ref=("unit_price", "median"), q_ref=("qty", "median"),
+                                       n=("qty", "size"))
+    rows = {}
+    for set_name, eps_set in eps_by_method.items():
+        row = {}
+        for true_name, eps_true in eps_by_method.items():
+            obs = new = 0.0
+            for r in ref.itertuples():
+                c = cost_frac * r.p_ref
+                p = price_rule(r.p_ref, c, eps_set, max_price_change)
+                A = fit_intercept(r.p_ref, r.q_ref, eps_true)
+                obs += r.n * (r.p_ref - c) * r.q_ref
+                new += r.n * (p - c) * demand(p, A, eps_true)
+            row[true_name] = 100 * (new - obs) / obs
+        rows[set_name] = row
+    out = pd.DataFrame(rows).T
+    out.index.name = "prices set with \\ true elasticity"
+    return out
+
+
 def optimize_numeric(cost: float, epsilon: float, A: float,
                      bounds: tuple[float, float] = (1e-3, 1e6)) -> float:
     """Numeric margin maximization -- should match `optimal_price` closely."""

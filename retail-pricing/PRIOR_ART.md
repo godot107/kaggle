@@ -46,3 +46,12 @@ where the sharp critiques live (open the ref to read comments — not in the API
   note any critiques (data leakage, target definition, cost assumptions) before finalizing.
 - **Credit / license notes:** dataset is CC0; notebooks are individually licensed — credit any
   specific idea you adopt, adapt rather than copy.
+
+## Rework (2026-10-13): what the first version got wrong, and the fixes
+
+- Pooled IV (no product effects) was read as a rival causal estimate; it shares naive OLS's between-product
+  bias. Now: IV with fixed effects, a clustered first-stage F (≈ 5, weak), and an Anderson–Rubin interval.
+- `customers` would have been a bad control (built from the outcome; Angrist & Pischke, *Mastering 'Metrics*,
+  ch. 6). Excluded.
+- Double ML was planned but never built; now hand-written and cross-checked against `doubleml`.
+- Pricing on one point estimate replaced by a regret table across the credible range.

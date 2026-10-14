@@ -7,8 +7,8 @@ seaborn
 # Econometrics / causal
 statsmodels
 linearmodels        # panel fixed effects, IV/2SLS
-econml              # double ML / causal estimators
-doubleml            # alt double ML implementation
+scikit-learn        # double ML nuisance models (src/elasticity.dml_plr)
+doubleml            # cross-check of the hand-written double ML only
 
 # Optimization
 scipy
@@ -16,6 +16,10 @@ scipy
 # Notebook
 jupyter
 ipykernel
+nbformat
+
+# Tests
+pytest
 
 # Data fetch (optional)
 kaggle

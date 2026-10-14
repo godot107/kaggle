@@ -41,6 +41,9 @@ def load_prepared(path: str | Path = DEFAULT_RAW) -> pd.DataFrame:
         log_p           log(unit_price)     -- own price
         log_lag_price   log(lag_price)      -- IV candidate (own price, lagged)
         log_comp_{1,2,3} log(comp_n)        -- IV candidates (competitor prices)
+        log_customers   log(customers). NOT used as a control: it is the category's buyer
+                        count from the same sales (see elasticity.CONTROLS)
+        month_sin/cos   seasonality
         is_markdown     unit_price < product's median price (promo/clearance proxy)
 
     Note: this dataset has no explicit promo flag, so `is_markdown` is a proxy.
@@ -58,6 +61,11 @@ def load_prepared(path: str | Path = DEFAULT_RAW) -> pd.DataFrame:
     df["log_lag_price"] = np.log(df["lag_price"])
     for col in COMP_PRICE_COLS:
         df[f"log_{col}"] = np.log(df[col])
+
+    # season; customers kept for diagnostics only (outcome-derived, see elasticity.CONTROLS)
+    df["log_customers"] = np.log(df["customers"])
+    df["month_sin"] = np.sin(2 * np.pi * df["month"] / 12)
+    df["month_cos"] = np.cos(2 * np.pi * df["month"] / 12)
 
     # markdown proxy: priced below this product's own median (within-product discount)
     product_median = df.groupby("product_id")["unit_price"].transform("median")

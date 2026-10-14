@@ -7,7 +7,7 @@ subdirectory with its own `requirements.txt`, data folder (gitignored), and note
 
 | Project | Status | Summary |
 |---|---|---|
-| [retail-pricing](retail-pricing/) | 🟡 in progress | Retail price optimization via causal price-elasticity → margin. |
+| [retail-pricing](retail-pricing/) | 🟢 v1 reworked; v2 pending | Causal price elasticity (fixed effects, IV, double ML) → margin-maximizing prices, with a regret analysis. |
 
 ## Conventions
 
